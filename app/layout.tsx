@@ -19,19 +19,32 @@ const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
 });
 
+const SITE_SHARE_IMAGE = {
+  url: "/og.png",
+  width: 1200,
+  height: 630,
+  alt: "Arham Humayun",
+  type: "image/png",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.arhamhumayun.com"),
   title: {
     default: "Arham Humayun",
     template: "%s | Arham Humayun",
   },
-  // description: "Arham Humayun's Personal Website",
+  description: "Full-stack engineer at Paceline. I build AI tools and games.",
+  // Static file, not a generated route: link crawlers (X especially) fetch a
+  // plain .png reliably.
   openGraph: {
-    images: ["/opengraph-image"],
+    type: "website",
+    siteName: "Arham Humayun",
+    locale: "en_US",
+    images: [SITE_SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/opengraph-image"],
+    images: [SITE_SHARE_IMAGE],
   },
   // Ties the domain to AdSense for the games on its subdomains. No ads run here.
   other: {
