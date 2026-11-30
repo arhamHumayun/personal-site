@@ -68,20 +68,26 @@ function titleFontSize(title: string) {
   return 64;
 }
 
-type BlogShareImageProps = {
-  title: string;
-  date?: string;
-  slug: string;
-};
+const asciiColumnStyle = {
+  display: "flex",
+  width: 168,
+  height: "100%",
+  alignItems: "center",
+  justifyContent: "center",
+  fontFamily: "IBM Plex Mono",
+  fontSize: 13,
+  lineHeight: 1.15,
+  color: ogTheme.mutedForeground,
+  opacity: 0.28,
+  whiteSpace: "pre",
+} as const;
 
-export function renderBlogShareImage({
-  title,
-  date,
-  slug,
-}: BlogShareImageProps) {
-  const dateText = date ? formatPostDate(date, "compact") : "";
-  const navPath = `~/writing/${slug}`;
-
+/**
+ * The site shell as a share image: dotted page, ASCII dice in the gutters,
+ * bordered center column with the navbar's name + `~/path`, and the domain at
+ * the bottom. `children` fills the space between.
+ */
+function renderShareImage(navPath: string, children: React.ReactNode) {
   return new ImageResponse(
     (
       <div
@@ -96,23 +102,7 @@ export function renderBlogShareImage({
           color: ogTheme.foreground,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            width: 168,
-            height: "100%",
-            alignItems: "center",
-            justifyContent: "center",
-            fontFamily: "IBM Plex Mono",
-            fontSize: 13,
-            lineHeight: 1.15,
-            color: ogTheme.mutedForeground,
-            opacity: 0.28,
-            whiteSpace: "pre",
-          }}
-        >
-          {ASCII_LEFT}
-        </div>
+        <div style={asciiColumnStyle}>{ASCII_LEFT}</div>
 
         <div
           style={{
@@ -126,12 +116,7 @@ export function renderBlogShareImage({
             padding: "40px 48px 36px",
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
+          <div style={{ display: "flex", flexDirection: "column" }}>
             <div
               style={{
                 display: "flex",
@@ -161,53 +146,14 @@ export function renderBlogShareImage({
             style={{
               display: "flex",
               height: 1,
-              width: "100%",
+              alignSelf: "stretch",
               marginTop: 28,
               backgroundColor: ogTheme.border,
-              opacity: 0.5,
             }}
           />
 
-          {dateText ? (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                marginTop: 36,
-                fontFamily: "IBM Plex Mono",
-                fontSize: 18,
-                letterSpacing: 3,
-                textTransform: "uppercase",
-                color: ogTheme.mutedForeground,
-              }}
-            >
-              <span style={{ color: ogTheme.link, opacity: 0.7 }}>DATE</span>
-              <span style={{ color: ogTheme.border }}>·</span>
-              <span>{dateText}</span>
-            </div>
-          ) : null}
-
-          <div
-            style={{
-              display: "flex",
-              flex: 1,
-              alignItems: "center",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                fontFamily: "Inter",
-                fontSize: titleFontSize(title),
-                fontWeight: 700,
-                lineHeight: 1.15,
-                color: ogTheme.foreground,
-                maxWidth: 780,
-              }}
-            >
-              {title}
-            </div>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+            {children}
           </div>
 
           <div
@@ -232,28 +178,114 @@ export function renderBlogShareImage({
           </div>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            width: 168,
-            height: "100%",
-            alignItems: "center",
-            justifyContent: "center",
-            fontFamily: "IBM Plex Mono",
-            fontSize: 13,
-            lineHeight: 1.15,
-            color: ogTheme.mutedForeground,
-            opacity: 0.28,
-            whiteSpace: "pre",
-          }}
-        >
-          {ASCII_RIGHT}
-        </div>
+        <div style={asciiColumnStyle}>{ASCII_RIGHT}</div>
       </div>
     ),
     {
       ...OG_SIZE,
       fonts: loadOgFonts(),
     }
+  );
+}
+
+// Word by word so Satori wraps it like text; `true` marks the link color.
+const HOME_HEADLINE: [string, boolean][] = [
+  ["Full-stack", false],
+  ["engineer", false],
+  ["at", false],
+  ["Paceline.", true],
+  ["I", false],
+  ["build", false],
+  ["AI", false],
+  ["tools", false],
+  ["and", false],
+  ["games.", false],
+];
+
+/** Site-wide share image, mirroring the homepage intro. */
+export function renderHomeShareImage() {
+  return renderShareImage(
+    "~/home",
+    <div style={{ display: "flex", flex: 1, alignItems: "center" }}>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          fontFamily: "Inter",
+          fontSize: 60,
+          fontWeight: 700,
+          lineHeight: 1.15,
+          color: ogTheme.foreground,
+          maxWidth: 760,
+        }}
+      >
+        {HOME_HEADLINE.map(([word, linked], i) => (
+          <span
+            key={i}
+            style={{
+              marginRight: "0.25em",
+              color: linked ? ogTheme.link : ogTheme.foreground,
+            }}
+          >
+            {word}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type BlogShareImageProps = {
+  title: string;
+  date?: string;
+  slug: string;
+};
+
+export function renderBlogShareImage({
+  title,
+  date,
+  slug,
+}: BlogShareImageProps) {
+  const dateText = date ? formatPostDate(date, "compact") : "";
+
+  return renderShareImage(
+    `~/writing/${slug}`,
+    <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+      {dateText ? (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            marginTop: 36,
+            fontFamily: "IBM Plex Mono",
+            fontSize: 18,
+            letterSpacing: 3,
+            textTransform: "uppercase",
+            color: ogTheme.mutedForeground,
+          }}
+        >
+          <span style={{ color: ogTheme.link, opacity: 0.7 }}>DATE</span>
+          <span style={{ color: ogTheme.border }}>·</span>
+          <span>{dateText}</span>
+        </div>
+      ) : null}
+
+      <div style={{ display: "flex", flex: 1, alignItems: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            fontFamily: "Inter",
+            fontSize: titleFontSize(title),
+            fontWeight: 700,
+            lineHeight: 1.15,
+            color: ogTheme.foreground,
+            maxWidth: 780,
+          }}
+        >
+          {title}
+        </div>
+      </div>
+    </div>
   );
 }

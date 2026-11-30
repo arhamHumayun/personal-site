@@ -19,6 +19,7 @@ const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
 });
 
+// Built by app/og.png/route.tsx.
 const SITE_SHARE_IMAGE = {
   url: "/og.png",
   width: 1200,
@@ -34,8 +35,6 @@ export const metadata: Metadata = {
     template: "%s | Arham Humayun",
   },
   description: "Full-stack engineer at Paceline. I build AI tools and games.",
-  // Static file, not a generated route: link crawlers (X especially) fetch a
-  // plain .png reliably.
   openGraph: {
     type: "website",
     siteName: "Arham Humayun",
